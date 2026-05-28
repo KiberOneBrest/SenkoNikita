@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Туалетный Кликер - Бесконечные улучшения</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e3c2c 0%, #0e2a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(46, 34, 21, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 64px 64px 48px 48px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+            padding: 20px 20px 30px;
+            border: 1px solid #e2c28b;
+        }
+
+        .balance-panel {
+            background: #2a2418;
+            border-radius: 60px;
+            padding: 12px 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: inset 0 2px 5px #0f0e0a, 0 8px 12px rgba(0,0,0,0.2);
+            border-bottom: 2px solid #dbb86b;
+        }
+
+        .coin-title {
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: #ffe2b5;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .coin-amount {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #ffd966;
+            text-shadow: 0 2px 5px #aa6f20;
+            line-height: 1;
+            font-family: monospace;
+        }
+
+        .toilet-area {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0 10px;
+            cursor: pointer;
+            transition: transform 0.08s linear;
+        }
+
+        .toilet-image {
+            width: 260px;
+            height: 260px;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+            transition: 0.05s linear;
+            border-radius: 40px;
+            background: #5e4b34;
+            padding: 12px;
+            background: radial-gradient(circle at 30% 20%, #8b694a, #4f3a24);
+        }
+
+        .toilet-area:active .toilet-image {
+            transform: scale(0.96);
+        }
+
+        .stats {
+            background: #2c241baa;
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 12px 12px;
+            margin: 20px 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-weight: bold;
+            border: 1px solid #cfb27c;
+        }
+
+        .stat-card {
+            background: #1e1710;
+            flex: 1;
+            min-width: 70px;
+            text-align: center;
+            border-radius: 34px;
+            padding: 5px 4px;
+            color: #ffeaaf;
+            box-shadow: inset 0 1px 2px #ffdd99, 0 2px 6px black;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            line-height: 1;
+            color: #f7c56e;
+        }
+
+        .upgrades-title {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 15px 0 12px;
+            color: #ffdd99;
+            text-shadow: 0 2px 2px #2b1e0e;
+        }
+
+        .upgrades-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .upgrade-btn {
+            background: #3e2c1c;
+            border: none;
+            border-radius: 60px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: #f9e2b7;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 4px 0 #1f140a;
+            width: 100%;
+        }
+
+        .upgrade-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #1f140a;
+        }
+
+        .upgrade-info {
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+        }
+
+        .upgrade-name {
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .upgrade-desc {
+            font-size: 0.6rem;
+            opacity: 0.8;
+        }
+
+        .upgrade-cost {
+            background: #efb87e;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #2c1a0a;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .upgrade-btn.disabled {
+            opacity: 0.45;
+            filter: grayscale(0.3);
+            transform: none;
+            pointer-events: none;
+        }
+
+        .level-info {
+            background: #251e13;
+            border-radius: 40px;
+            padding: 6px 12px;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #ffcf8a;
+        }
+
+        footer {
+            font-size: 0.6rem;
+            text-align: center;
+            margin-top: 18px;
+            color: #bc9a65;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="balance-panel">
+        <div class="coin-title">💩 КОИНЫ 🚽</div>
+        <div class="coin-amount" id="coinDisplay">0</div>
+    </div>
+
+    <div class="toilet-area" id="clickToilet">
+        <img id="toiletImg" class="toilet-image" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5s_jw5pzFPXL8rR7hldgbt-7gV6K96PkFQg&s" alt="туалет уровень 1">
+    </div>
+
+    <div class="stats">
+        <div class="stat-card"><div class="stat-label">💥 СИЛА КЛИКА</div><div class="stat-value" id="clickPowerDisplay">1</div></div>
+        <div class="stat-card"><div class="stat-label">🎯 КРИТ ШАНС</div><div class="stat-value" id="critChanceDisplay">10%</div></div>
+        <div class="stat-card"><div class="stat-label">⚡ КРИТ УРОН</div><div class="stat-value" id="critDmgDisplay">2.0x</div></div>
+        <div class="stat-card"><div class="stat-label">🤖 АВТО/СЕК</div><div class="stat-value" id="autoRateDisplay">0</div></div>
+        <div class="stat-card"><div class="stat-label">💰 БОНУС %</div><div class="stat-value" id="incomeBonusDisplay">0%</div></div>
+        <div class="stat-card"><div class="stat-label">🔁 ШАНС ЭХО</div><div class="stat-value" id="echoChanceDisplay">0%</div></div>
+    </div>
+
+    <div class="level-info" id="levelInfo">
+        🚽 Уровень туалета: 1 / 3 &nbsp;|&nbsp; 📍 До след. уровня: <span id="clicksToNext">40</span> кликов
+    </div>
+
+    <div class="upgrades-title">✨ БЕСКОНЕЧНЫЕ УЛУЧШЕНИЯ ✨</div>
+    <div class="upgrades-grid">
+        <button class="upgrade-btn" id="upgradePower"><div class="upgrade-info"><span class="upgrade-name">💪 МОЩНЫЙ СЛИВ</span><span class="upgrade-desc">+1 сила клика</span></div><div class="upgrade-cost" id="powerCost">10</div></button>
+        <button class="upgrade-btn" id="upgradeCritChance"><div class="upgrade-info"><span class="upgrade-name">🎲 ЗОРКИЙ ГЛАЗ</span><span class="upgrade-desc">+5% крит шанс</span></div><div class="upgrade-cost" id="critChanceCost">15</div></button>
+        <button class="upgrade-btn" id="upgradeCritDamage"><div class="upgrade-info"><span class="upgrade-name">🗡️ СМЕРТЕЛЬНЫЙ СМЫВ</span><span class="upgrade-desc">+0.5x множитель</span></div><div class="upgrade-cost" id="critDmgCost">20</div></button>
+        <button class="upgrade-btn" id="upgradeAutoClick"><div class="upgrade-info"><span class="upgrade-name">🤖 АВТО-СМЫВ</span><span class="upgrade-desc">+0.2 клика/сек</span></div><div class="upgrade-cost" id="autoCost">30</div></button>
+        <button class="upgrade-btn" id="upgradeIncome"><div class="upgrade-info"><span class="upgrade-name">🪙 ЗОЛОТОЙ УНИТАЗ</span><span class="upgrade-desc">+2% доход от клика</span></div><div class="upgrade-cost" id="incomeCost">45</div></button>
+        <button class="upgrade-btn" id="upgradeLucky"><div class="upgrade-info"><span class="upgrade-name">🍀 СЧАСТЛИВЫЙ СМЫВ</span><span class="upgrade-desc">+5% шанс доп. монеты</span></div><div class="upgrade-cost" id="luckyCost">55</div></button>
+        <button class="upgrade-btn" id="upgradeEcho"><div class="upgrade-info"><span class="upgrade-name">🔊 ЭХО КАНАЛИЗАЦИИ</span><span class="upgrade-desc">+4% шанс повторного клика (50% силы)</span></div><div class="upgrade-cost" id="echoCost">70</div></button>
+        <button class="upgrade-btn" id="upgradePassive"><div class="upgrade-info"><span class="upgrade-name">🏦 ИНВЕСТИЦИИ В САНТЕХНИКУ</span><span class="upgrade-desc">+1 монета / 5 сек</span></div><div class="upgrade-cost" id="passiveCost">80</div></button>
+    </div>
+    <footer>🚽 КЛИК • АВТОКЛИК • КРИТЫ • ЭХО-КЛИКИ • ПАССИВНЫЙ ДОХОД • БЕСКОНЕЧНАЯ ПРОКАЧКА</footer>
+</div>
+
+<script>
+    // ---------- ИГРОВОЕ СОСТОЯНИЕ ----------
+    let coins = 0;
+    let totalClicks = 0;
+    let currentLevel = 1;          // 1,2,3
+
+    // Старые улучшения
+    let powerUpgradeLevel = 0;
+    let critChanceLevel = 0;
+    let critDamageLevel = 0;
+    let autoClickerLevel = 0;
+
+    // НОВЫЕ УЛУЧШЕНИЯ (бесконечные)
+    let incomeBonusLevel = 0;       // +2% дохода за уровень (множитель 1 + 0.02*level)
+    let luckyBonusLevel = 0;        // шанс получить +1 монету бонусом (5% за уровень)
+    let echoClickLevel = 0;         // шанс 4% за уровень на эхо-клик (с 50% силы)
+    let passiveIncomeLevel = 0;     // +1 монета каждые 5 секунд за уровень
+
+    // Интервалы
+    let autoClickIntervalId = null;
+    let passiveIntervalId = null;
+
+    // Пороги уровней туалета
+    const LEVEL_2_THRESHOLD = 40;
+    const LEVEL_3_THRESHOLD = 1000;
+
+    // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+    function getToiletLevelBonus() {
+        if (currentLevel === 2) return 1;
+        if (currentLevel === 3) return 2;
+        return 0;
+    }
+
+    function getBaseClickPower() {
+        return 1 + getToiletLevelBonus() + powerUpgradeLevel;
+    }
+
+    function getCritChance() {
+        return Math.min(10 + critChanceLevel * 5, 95);
+    }
+
+    function getCritMultiplier() {
+        return 2 + critDamageLevel * 0.5;
+    }
+
+    function getIncomeMultiplier() {
+        return 1 + incomeBonusLevel * 0.02;
+    }
+
+    function getLuckyChance() {
+        return luckyBonusLevel * 5;   // 5% за уровень, без верхнего предела (но максимум 95% внутри)
+    }
+
+    function getEchoChance() {
+        return Math.min(echoClickLevel * 4, 80); // макс 80%, чтобы не бесконечная цепь
+    }
+
+    // Цены (экспоненциальный рост)
+    function getPowerCost() { return Math.floor(10 * Math.pow(1.55, powerUpgradeLevel)); }
+    function getCritChanceCost() { return Math.floor(15 * Math.pow(1.45, critChanceLevel)); }
+    function getCritDamageCost() { return Math.floor(20 * Math.pow(1.45, critDamageLevel)); }
+    function getAutoCost() { return Math.floor(30 * Math.pow(1.45, autoClickerLevel)); }
+    function getIncomeCost() { return Math.floor(45 * Math.pow(1.5, incomeBonusLevel)); }
+    function getLuckyCost() { return Math.floor(55 * Math.pow(1.5, luckyBonusLevel)); }
+    function getEchoCost() { return Math.floor(70 * Math.pow(1.5, echoClickLevel)); }
+    function getPassiveCost() { return Math.floor(80 * Math.pow(1.55, passiveIncomeLevel)); }
+
+    // Авто-кликер частота
+    function getAutoClicksPerSecond() {
+        if (autoClickerLevel === 0) return 0;
+        return Math.min(autoClickerLevel * 0.2, 20);
+    }
+
+    function restartAutoClicker() {
+        if (autoClickIntervalId) clearInterval(autoClickIntervalId);
+        let cps = getAutoClicksPerSecond();
+        if (cps > 0) {
+            let intervalMs = Math.floor(1000 / cps);
+            autoClickIntervalId = setInterval(() => performClick(true, false), intervalMs);
+        } else autoClickIntervalId = null;
+    }
+
+    // Пассивный доход (каждые 5 секунд)
+    function restartPassiveIncome() {
+        if (passiveIntervalId) clearInterval(passiveIntervalId);
+        if (passiveIncomeLevel > 0) {
+            passiveIntervalId = setInterval(() => {
+                let gain = passiveIncomeLevel;  // +1 за уровень каждые 5 сек
+                if (gain > 0) {
+                    coins += gain;
+                    showFloatyMessage(`🏦 Пассивный доход: +${gain} 💰`, "#b8d98c");
+                    updateUI();
+                }
+            }, 5000);
+        } else passiveIntervalId = null;
+    }
+
+    // Всплывашки
+    function showFloatyMessage(msg, color = "#f3b33d") {
+        let div = document.createElement('div');
+        div.innerText = msg;
+        div.style.position = 'fixed';
+        div.style.bottom = '30%';
+        div.style.left = '50%';
+        div.style.transform = 'translateX(-50%)';
+        div.style.backgroundColor = color;
+        div.style.color = '#1e2a0c';
+        div.style.padding = '6px 20px';
+        div.style.borderRadius = '60px';
+        div.style.fontWeight = 'bold';
+        div.style.fontSize = '0.9rem';
+        div.style.zIndex = '999';
+        div.style.boxShadow = '0 4px 12px black';
+        div.style.pointerEvents = 'none';
+        document.body.appendChild(div);
+        setTimeout(() => { div.style.opacity = '0'; div.style.transition = '0.4s'; setTimeout(() => div.remove(), 500); }, 1300);
+    }
+
+    // мини-цифра при клике (только ручной)
+    function showMiniNumber(text) {
+        let span = document.createElement('div');
+        span.innerText = text;
+        span.style.position = 'fixed';
+        span.style.color = '#ffec9e';
+        span.style.fontWeight = 'bold';
+        span.style.fontSize = '1.3rem';
+        span.style.textShadow = '0 0 3px black';
+        span.style.pointerEvents = 'none';
+        span.style.zIndex = '1000';
+        const rect = document.getElementById('toiletImg').getBoundingClientRect();
+        span.style.left = (rect.left + rect.width/2 - 20) + 'px';
+        span.style.top = (rect.top + 20) + 'px';
+        span.style.opacity = '1';
+        document.body.appendChild(span);
+        let y = 0;
+        let id = setInterval(() => {
+            y -= 2;
+            span.style.transform = `translateY(${y}px)`;
+            span.style.opacity = Math.max(0, 1 - y/70);
+            if (y < -70) { clearInterval(id); span.remove(); }
+        }, 16);
+        setTimeout(() => { if(span) span.remove(); clearInterval(id); }, 700);
+    }
+
+    // ОСНОВНАЯ ЛОГИКА КЛИКА (isAuto - отключает визуальный спам, isEcho - запрещает рекурсию)
+    function performClick(isAuto = false, isEcho = false) {
+        let basePower = getBaseClickPower();
+        let critChance = getCritChance() / 100;
+        let isCritical = Math.random() < critChance;
+        let earned = basePower;
+        let critMult = getCritMultiplier();
+        if (isCritical) {
+            earned = Math.floor(basePower * critMult);
+            if (!isAuto) showFloatyMessage(`💥 КРИТ! +${earned} 💥`, "#ffaa55");
+        }
+        // Применяем множитель дохода
+        let incomeMult = getIncomeMultiplier();
+        let finalEarn = Math.floor(earned * incomeMult);
+        if (finalEarn < 1) finalEarn = 1;
+        
+        coins += finalEarn;
+        totalClicks++;
+        
+        // Бонус "Счастливый смыв" (доп. монета)
+        let luckyChance = getLuckyChance() / 100;
+        if (luckyChance > 0 && Math.random() < luckyChance) {
+            let bonus = 1;
+            coins += bonus;
+            if (!isAuto) showFloatyMessage(`🍀 +${bonus} бонусная монета!`, "#eed484");
+        }
+        
+        // Эхо-клик (не может породить новое эхо)
+        let echoChance = getEchoChance() / 100;
+        if (!isEcho && echoChance > 0 && Math.random() < echoChance) {
+            // эхо-клик c 50% от базовой силы (без учета множителя? сделаем как полу-клик)
+            let echoPower = Math.max(1, Math.floor(getBaseClickPower() * 0.5));
+            let echoCritical = Math.random() < (getCritChance() / 100);
+            let echoEarn = echoPower;
+            if (echoCritical) echoEarn = Math.floor(echoPower * getCritMultiplier());
+            echoEarn = Math.floor(echoEarn * getIncomeMultiplier());
+            if (echoEarn < 1) echoEarn = 1;
+            coins += echoEarn;
+            totalClicks++;  // эхо тоже считается кликом для прокачки туалета
+            if (!isAuto) showFloatyMessage(`🔊 ЭХО! +${echoEarn} (повторный клик)`, "#bdb76b");
+        }
+        
+        // Проверка прокачки туалета
+        checkToiletLevelUp();
+        updateUI();
+        if (!isAuto && !isEcho) {
+            // визуальный отклик для ручного клика (маленькая цифра)
+            showMiniNumber(`+${finalEarn}`);
+        }
+    }
+
+    function checkToiletLevelUp() {
+        let changed = false;
+        if (currentLevel === 1 && totalClicks >= LEVEL_2_THRESHOLD) {
+            currentLevel = 2;
+            changed = true;
+            showFloatyMessage("✨ ТУАЛЕТ ПРОКАЧАН ДО 2 УРОВНЯ! +1 сила клика ✨", "#ffcc77");
+        }
+        if (currentLevel === 2 && totalClicks >= LEVEL_3_THRESHOLD) {
+            currentLevel = 3;
+            changed = true;
+            showFloatyMessage("💎🌟 БОЖЕСТВЕННЫЙ СОРТИР!!! УРОВЕНЬ 3 ДОСТИГНУТ! +2 сила клика 🌟💎", "#ffaa44");
+        }
+        if (changed) updateUI();
+    }
+
+    // Полное обновление интерфейса
+    function updateUI() {
+        document.getElementById('coinDisplay').innerText = Math.floor(coins);
+        document.getElementById('clickPowerDisplay').innerText = getBaseClickPower();
+        document.getElementById('critChanceDisplay').innerText = getCritChance() + '%';
+        document.getElementById('critDmgDisplay').innerText = getCritMultiplier().toFixed(1) + 'x';
+        let cps = getAutoClicksPerSecond();
+        document.getElementById('autoRateDisplay').innerHTML = cps > 0 ? cps.toFixed(1)+'/с' : '0';
+        let incomePercent = Math.floor((getIncomeMultiplier() - 1) * 100);
+        document.getElementById('incomeBonusDisplay').innerHTML = incomePercent + '%';
+        document.getElementById('echoChanceDisplay').innerHTML = getEchoChance() + '%';
+        
+        // Цены
+        document.getElementById('powerCost').innerText = getPowerCost();
+        document.getElementById('critChanceCost').innerText = getCritChanceCost();
+        document.getElementById('critDmgCost').innerText = getCritDamageCost();
+        document.getElementById('autoCost').innerText = getAutoCost();
+        document.getElementById('incomeCost').innerText = getIncomeCost();
+        document.getElementById('luckyCost').innerText = getLuckyCost();
+        document.getElementById('echoCost').innerText = getEchoCost();
+        document.getElementById('passiveCost').innerText = getPassiveCost();
+        
+        // Состояние кнопок (блокировка если не хватает)
+        const btns = [
+            ['upgradePower', getPowerCost], ['upgradeCritChance', getCritChanceCost], ['upgradeCritDamage', getCritDamageCost],
+            ['upgradeAutoClick', getAutoCost], ['upgradeIncome', getIncomeCost], ['upgradeLucky', getLuckyCost],
+            ['upgradeEcho', getEchoCost], ['upgradePassive', getPassiveCost]
+        ];
+        btns.forEach(([id, costFn]) => {
+            let btn = document.getElementById(id);
+            if (coins < costFn()) btn.classList.add('disabled');
+            else btn.classList.remove('disabled');
+        });
+        
+        // Информация уровня туалета + картинка
+        let nextNeeded = 0;
+        if (currentLevel === 1) nextNeeded = LEVEL_2_THRESHOLD - totalClicks;
+        else if (currentLevel === 2) nextNeeded = LEVEL_3_THRESHOLD - totalClicks;
+        let levelDiv = document.getElementById('levelInfo');
+        if (currentLevel === 3) levelDiv.innerHTML = `🚽 Уровень туалета: 3 / 3 (ЭЛИТНЫЙ СОРТИР) 👑 МАКСИМУМ`;
+        else levelDiv.innerHTML = `🚽 Уровень туалета: ${currentLevel} / 3 &nbsp;|&nbsp; 📍 До след. уровня: ${Math.max(0, nextNeeded)} кликов`;
+        
+        let toiletImg = document.getElementById('toiletImg');
+        if (currentLevel === 1) toiletImg.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5s_jw5pzFPXL8rR7hldgbt-7gV6K96PkFQg&s";
+        else if (currentLevel === 2) toiletImg.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQPxVyrwNFq-DOtYCclVz1tnY0xpcR8WO4NCw&s";
+        else toiletImg.src = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQVWTUxsUqUUv9hQnr5UA-uZeD1JObfMPU0A&s";
+    }
+
+    // ---------- ПОКУПКИ ----------
+    function tryBuy(priceFn, upgradeVar, onSuccessMsg) {
+        let cost = priceFn();
+        if (coins >= cost) {
+            coins -= cost;
+            upgradeVar.value++;
+            if (onSuccessMsg) showFloatyMessage(onSuccessMsg, "#9ccc7c");
+            updateUI();
+            // особые действия при смене авто/пассива
+            if (upgradeVar === autoClickerLevel) restartAutoClicker();
+            if (upgradeVar === passiveIncomeLevel) restartPassiveIncome();
+            return true;
+        } else { showFloatyMessage("💰 Не хватает монет!", "#b97f5c"); return false; }
+    }
+
+    // Глобальные объекты для обновления
+    let refs = {
+        power: { val: () => powerUpgradeLevel, set: v => powerUpgradeLevel = v, cost: getPowerCost, msg: "💪 Сила клика +1!" },
+        critCh: { val: () => critChanceLevel, set: v => critChanceLevel = v, cost: getCritChanceCost, msg: "🎯 Шанс крита +5%!" },
+        critD: { val: () => critDamageLevel, set: v => critDamageLevel = v, cost: getCritDamageCost, msg: "🗡️ Множитель крита +0.5x!" },
+        auto: { val: () => autoClickerLevel, set: v => autoClickerLevel = v, cost: getAutoCost, msg: "🤖 Авто-смыв улучшен!" },
+        income: { val: () => incomeBonusLevel, set: v => incomeBonusLevel = v, cost: getIncomeCost, msg: "🪙 Доход +2% к каждому клику!" },
+        lucky: { val: () => luckyBonusLevel, set: v => luckyBonusLevel = v, cost: getLuckyCost, msg: "🍀 Шанс бонусной монеты +5%!" },
+        echo: { val: () => echoClickLevel, set: v => echoClickLevel = v, cost: getEchoCost, msg: "🔊 Шанс эхо-клика +4%!" },
+        passive: { val: () => passiveIncomeLevel, set: v => passiveIncomeLevel = v, cost: getPassiveCost, msg: "🏦 Пассивный доход +1 монета/5сек!" }
+    };
+
+    document.getElementById('upgradePower').onclick = () => { if(tryBuy(getPowerCost, {value: powerUpgradeLevel, set: v=>powerUpgradeLevel=v}, refs.power.msg)) { powerUpgradeLevel++; updateUI(); } };
+    document.getElementById('upgradeCritChance').onclick = () => { if(tryBuy(getCritChanceCost, {value: critChanceLevel, set: v=>critChanceLevel=v}, refs.critCh.msg)) { critChanceLevel++; updateUI(); } };
+    document.getElementById('upgradeCritDamage').onclick = () => { if(tryBuy(getCritDamageCost, {value: critDamageLevel, set: v=>critDamageLevel=v}, refs.critD.msg)) { critDamageLevel++; updateUI(); } };
+    document.getElementById('upgradeAutoClick').onclick = () => { if(tryBuy(getAutoCost, {value: autoClickerLevel, set: v=>autoClickerLevel=v}, refs.auto.msg)) { autoClickerLevel++; restartAutoClicker(); updateUI(); } };
+    document.getElementById('upgradeIncome').onclick = () => { if(tryBuy(getIncomeCost, {value: incomeBonusLevel, set: v=>incomeBonusLevel=v}, refs.income.msg)) { incomeBonusLevel++; updateUI(); } };
+    document.getElementById('upgradeLucky').onclick = () => { if(tryBuy(getLuckyCost, {value: luckyBonusLevel, set: v=>luckyBonusLevel=v}, refs.lucky.msg)) { luckyBonusLevel++; updateUI(); } };
+    document.getElementById('upgradeEcho').onclick = () => { if(tryBuy(getEchoCost, {value: echoClickLevel, set: v=>echoClickLevel=v}, refs.echo.msg)) { echoClickLevel++; updateUI(); } };
+    document.getElementById('upgradePassive').onclick = () => { if(tryBuy(getPassiveCost, {value: passiveIncomeLevel, set: v=>passiveIncomeLevel=v}, refs.passive.msg)) { passiveIncomeLevel++; restartPassiveIncome(); updateUI(); } };
+
+    document.getElementById('clickToilet').addEventListener('click', () => {
+        performClick(false, false);
+        let toiletDiv = document.querySelector('.toilet-area');
+        toiletDiv.style.transform = 'scale(0.97)';
+        setTimeout(() => { toiletDiv.style.transform = ''; }, 90);
+    });
+
+    // Старт
+    updateUI();
+    restartAutoClicker();
+    restartPassiveIncome();
+    setTimeout(() => showFloatyMessage("🚽 8 УЛУЧШЕНИЙ! ПРОКАЧИВАЙ ДО БЕСКОНЕЧНОСТИ 💎", "#d4af37"), 500);
+</script>
+</body>
+</html>
